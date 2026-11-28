@@ -435,11 +435,18 @@
             <div class="section-kicker-line"></div>
         </div>
 
-        {{-- Tabs --}}
+        {{-- Onglets : « Tout » en premier, puis une catégorie par onglet --}}
         <div class="category-tabs-wrap">
             <div class="category-tabs" id="categoryTabs">
-                @foreach($categories as $index => $category)
-                <button class="category-tab {{ $index === 0 ? 'active' : '' }}"
+                <button class="category-tab active"
+                        onclick="switchCategory('cat-all', this)"
+                        data-category="cat-all">
+                    <i class="fa-solid fa-layer-group"></i> Tout
+                    <span class="count">{{ $totalArticles }}</span>
+                </button>
+
+                @foreach($categories as $category)
+                <button class="category-tab"
                         onclick="switchCategory('cat-{{ $category->id }}', this)"
                         data-category="cat-{{ $category->id }}">
                     @if($category->icone)
@@ -455,36 +462,32 @@
             <div class="tab-indicator" id="tabIndicator"></div>
         </div>
 
-        {{-- Contenus par catégorie --}}
-        @foreach($categories as $index => $category)
-        <div class="category-content {{ $index === 0 ? 'active' : '' }}" id="cat-{{ $category->id }}">
+        {{-- Contenu « Tout » : 3 derniers articles --}}
+        <div class="category-content active" id="cat-all">
+            <div class="articles-grid">
+                @forelse($latestArticles as $article)
+                    @include('pages.partials.article-card', ['article' => $article])
+                @empty
+                <div class="empty-cat">
+                    <i class="fa-solid fa-inbox"></i>
+                    <p>Aucun article pour le moment.</p>
+                </div>
+                @endforelse
+            </div>
+
+            <div class="cat-cta">
+                <a href="{{ route('actualites') }}" class="btn btn-secondary">
+                    <i class="fa-solid fa-plus"></i> Voir toutes les actualités
+                </a>
+            </div>
+        </div>
+
+        {{-- Contenu de chaque catégorie --}}
+        @foreach($categories as $category)
+        <div class="category-content" id="cat-{{ $category->id }}">
             <div class="articles-grid">
                 @forelse($articlesByCategory[$category->id] ?? [] as $article)
-                <article class="mod-card">
-                    <div class="mod-card-img">
-                        <a href="{{ route('culture.article', $article->slug) }}">
-                            <img src="{{ $article->medias->first()?->url ?? 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80' }}"
-                                 alt="{{ $article->titre }}">
-                        </a>
-                        <span class="mod-card-badge">{{ $category->nom }}</span>
-                    </div>
-                    <div class="mod-card-body">
-                        <h3 class="mod-card-title">
-                            <a href="{{ route('culture.article', $article->slug) }}">
-                                {{ Str::limit($article->titre, 70) }}
-                            </a>
-                        </h3>
-                        <p class="mod-card-excerpt">
-                            {{ Str::limit($article->extrait ?? strip_tags($article->contenu), 100) }}
-                        </p>
-                        <div class="mod-card-footer">
-                            <div class="mod-card-meta">
-                                <span><i class="fa-regular fa-calendar"></i> {{ $article->created_at?->diffForHumans() }}</span>
-                                <span><i class="fa-regular fa-eye"></i> {{ number_format($article->nb_vues) }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
+                    @include('pages.partials.article-card', ['article' => $article, 'badge' => $category->nom])
                 @empty
                 <div class="empty-cat">
                     <i class="fa-solid fa-inbox"></i>
