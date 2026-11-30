@@ -65,8 +65,28 @@ $latestArticles = Article::with(['medias', 'categories', 'user'])
 
 $totalArticles = Article::where('statut', 'publié')->count();
 
+// Cartes « Dernières actualités » : 4 derniers articles hors ceux du slider
+$heroIds = $featuredArticles->take(4)->pluck('id');
+$dernieres = Article::with(['medias', 'categories'])
+    ->where('statut', 'publié')
+    ->whereNotIn('id', $heroIds)
+    ->latest()
+    ->limit(4)
+    ->get();
+
+// Bloc « En continu » : les 6 derniers articles publiés, avec leur heure
+$enContinu = Article::with(['categories'])
+    ->where('statut', 'publié')
+    ->latest()
+    ->limit(6)
+    ->get();
+
+// Bloc « Nos vidéos » : les 3 dernières vidéos
+$videosRecentes = \App\Models\Media::where('type', 'video')->latest()->limit(3)->get();
+
         return view('pages.accueil', compact(
-    'featuredArticles', 'categories', 'articlesByCategory', 'latestArticles', 'totalArticles'
+    'featuredArticles', 'categories', 'articlesByCategory',
+    'dernieres', 'enContinu', 'videosRecentes'
 ));
     }
 
