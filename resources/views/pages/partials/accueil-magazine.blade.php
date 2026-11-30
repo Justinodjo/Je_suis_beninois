@@ -148,7 +148,10 @@
 .mag-bloc { background: #fff; padding: 36px 0; }
 .mag-bloc--alt { background: var(--sable, #F1ECE0); }
 .mag-bloc--flush { padding-top: 0; }
-.mag-bloc--dark { background: #141414; border-top: 3px solid var(--rouge); padding: 40px 0 44px; }
+/* Nos vidéos : vert très foncé au lieu du noir */
+.mag-bloc--dark { background: var(--vert-encre, #0F3D14); border-top: 3px solid var(--jaune); padding: 40px 0 44px; }
+
+ border-top: 3px solid var(--rouge); padding: 40px 0 44px; }
 
 .mag-title {
     display: inline-flex; align-items: center; gap: 10px;
@@ -177,8 +180,8 @@
 .mag-card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.32; color: var(--text); }
 .mag-card:hover .mag-card-title { color: var(--vert); }
 
-/* — En continu — */
-.mag-continu { background: #F0F0F2; padding: 22px 26px 12px; }
+/* En continu : fond beige clair de votre site */
+.mag-continu { background: var(--gris-c); padding: 22px 26px 12px; }
 .mag-timeline { list-style: none; margin: 0 0 8px 8px; padding: 0; border-left: 2px solid var(--rouge); }
 .mag-timeline li { display: flex; gap: 14px; padding-bottom: 20px; }
 .mag-timeline li:last-child { padding-bottom: 8px; }
