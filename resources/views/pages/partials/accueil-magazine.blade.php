@@ -1,38 +1,52 @@
 {{-- ═══════════════════════════════════════════════════════
-     ACCUEIL MAGAZINE (inspiré de RFI)
+     ACCUEIL MAGAZINE — cartes « classiques » (image + pastille + extrait)
      Inclus par pages/accueil.blade.php
      Variables : $categories, $articlesByCategory, $dernieres, $enContinu, $videosRecentes
 ═══════════════════════════════════════════════════════ --}}
 @php
-    $fallback = 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=900&q=80';
+    $fallback = 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80';
     $blocsAffiches = 0;
 @endphp
 
 <div class="mag">
 
-    {{-- ══ 1. DERNIÈRES ACTUALITÉS : grille de cartes sur 2 colonnes ══ --}}
+    {{-- ══ 1. DERNIÈRES ACTUALITÉS : 3 cartes ══ --}}
     @if(isset($dernieres) && $dernieres->isNotEmpty())
     <section class="mag-bloc">
         <div class="container">
             <a class="mag-title" href="{{ route('actualites') }}">
                 Dernières actualités <i class="fa-solid fa-chevron-right"></i>
             </a>
-            <div class="mag-cards">
-                @foreach($dernieres as $a)
-                <a href="{{ route('culture.article', $a->slug) }}" class="mag-card">
-                    <div class="mag-card-img">
-                        <img src="{{ $a->medias->first()?->url ?? $fallback }}" alt="{{ $a->titre }}" loading="lazy">
+
+            <div class="jsb-grid">
+                @foreach($dernieres->take(3) as $article)
+                <article class="jsb-card">
+                    <div class="jsb-card-img">
+                        <a href="{{ route('culture.article', $article->slug) }}">
+                            <img src="{{ $article->medias->first()?->url ?? $fallback }}" alt="{{ $article->titre }}" loading="lazy">
+                        </a>
+                        <span class="jsb-card-badge">{{ $article->categories->first()?->nom ?? 'Actualités' }}</span>
                     </div>
-                    <div class="mag-label">{{ $a->categories->first()?->nom ?? 'Actualités' }}</div>
-                    <h3 class="mag-card-title">{{ Str::limit($a->titre, 100) }}</h3>
-                </a>
+                    <div class="jsb-card-body">
+                        <h3 class="jsb-card-title">
+                            <a href="{{ route('culture.article', $article->slug) }}">{{ Str::limit($article->titre, 70) }}</a>
+                        </h3>
+                        <p class="jsb-card-excerpt">{{ Str::limit($article->extrait ?? strip_tags($article->contenu), 100) }}</p>
+                        <div class="jsb-card-footer">
+                            <div class="jsb-card-meta">
+                                <span><i class="fa-regular fa-calendar"></i> {{ $article->created_at?->diffForHumans() }}</span>
+                                <span><i class="fa-regular fa-eye"></i> {{ number_format($article->nb_vues) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
                 @endforeach
             </div>
         </div>
     </section>
     @endif
 
-    {{-- ══ 2. EN CONTINU : boîte grise avec les heures ══ --}}
+    {{-- ══ 2. EN CONTINU : boîte avec les heures ══ --}}
     @if(isset($enContinu) && $enContinu->isNotEmpty())
     <section class="mag-bloc mag-bloc--flush">
         <div class="container">
@@ -58,60 +72,48 @@
     </section>
     @endif
 
-    {{-- ══ 3. PUBLICITÉ (emplacement « entre les contenus ») ══ --}}
+    {{-- ══ 3. PUBLICITÉ ══ --}}
     <div class="container">
         @include('layouts.partials.ad-slot', ['emplacement' => 'banniere_contenu'])
     </div>
 
-    {{-- ══ 4. UN BLOC PAR CATÉGORIE ══ --}}
+    {{-- ══ 4. UN BLOC PAR CATÉGORIE : 3 derniers articles ══ --}}
     @foreach($categories as $category)
-        @php $articles = collect($articlesByCategory[$category->id] ?? []); @endphp
+        @php $articles = collect($articlesByCategory[$category->id] ?? [])->take(3); @endphp
         @continue($articles->isEmpty())
 
-        @php
-            $blocsAffiches++;
-            $lead   = $articles->first();
-            $others = $articles->slice(1, 3);
-        @endphp
+        @php $blocsAffiches++; @endphp
 
-        <section class="mag-bloc {{ $blocsAffiches % 2 === 1 ? 'mag-bloc--alt' : '' }}" aria-labelledby="mag-{{ $category->id }}">
+        <section class="mag-bloc" aria-labelledby="mag-{{ $category->id }}">
             <div class="container">
                 <a class="mag-title" id="mag-{{ $category->id }}"
                    href="{{ route('actualites', ['category' => $category->id]) }}">
                     {{ $category->nom }} <i class="fa-solid fa-chevron-right"></i>
                 </a>
 
-                <div class="mag-grid {{ $others->isEmpty() ? 'mag-grid--solo' : '' }}">
-
-                    {{-- Article en vedette --}}
-                    <a href="{{ route('culture.article', $lead->slug) }}" class="mag-lead">
-                        <div class="mag-lead-img">
-                            <img src="{{ $lead->medias->first()?->url ?? $fallback }}" alt="{{ $lead->titre }}" loading="lazy">
-                        </div>
-                        <h3 class="mag-lead-title">{{ Str::limit($lead->titre, 100) }}</h3>
-                        <div class="mag-meta">
-                            <span>{{ $lead->created_at?->diffForHumans() }}</span>
-                            <span><i class="fa-regular fa-eye"></i> {{ number_format($lead->nb_vues) }}</span>
-                        </div>
-                    </a>
-
-                    {{-- Les suivants : vignette à gauche, texte à droite --}}
-                    @if($others->isNotEmpty())
-                    <div class="mag-list">
-                        @foreach($others as $article)
-                        <a href="{{ route('culture.article', $article->slug) }}" class="mag-item">
-                            <div class="mag-item-thumb">
+                <div class="jsb-grid">
+                    @foreach($articles as $article)
+                    <article class="jsb-card">
+                        <div class="jsb-card-img">
+                            <a href="{{ route('culture.article', $article->slug) }}">
                                 <img src="{{ $article->medias->first()?->url ?? $fallback }}" alt="{{ $article->titre }}" loading="lazy">
+                            </a>
+                            <span class="jsb-card-badge">{{ $category->nom }}</span>
+                        </div>
+                        <div class="jsb-card-body">
+                            <h3 class="jsb-card-title">
+                                <a href="{{ route('culture.article', $article->slug) }}">{{ Str::limit($article->titre, 70) }}</a>
+                            </h3>
+                            <p class="jsb-card-excerpt">{{ Str::limit($article->extrait ?? strip_tags($article->contenu), 100) }}</p>
+                            <div class="jsb-card-footer">
+                                <div class="jsb-card-meta">
+                                    <span><i class="fa-regular fa-calendar"></i> {{ $article->created_at?->diffForHumans() }}</span>
+                                    <span><i class="fa-regular fa-eye"></i> {{ number_format($article->nb_vues) }}</span>
+                                </div>
                             </div>
-                            <div class="mag-item-text">
-                                <div class="mag-label">{{ $category->nom }}</div>
-                                <div class="mag-item-title">{{ Str::limit($article->titre, 90) }}</div>
-                                <div class="mag-meta"><span>{{ $article->created_at?->diffForHumans() }}</span></div>
-                            </div>
-                        </a>
-                        @endforeach
-                    </div>
-                    @endif
+                        </div>
+                    </article>
+                    @endforeach
                 </div>
             </div>
         </section>
@@ -145,13 +147,9 @@
 @push('styles')
 <style>
 /* ═══ ACCUEIL MAGAZINE ═══ */
-.mag-bloc { background: #fff; padding: 36px 0; }
-.mag-bloc--alt { background: var(--sable, #F1ECE0); }
+.mag-bloc { background: var(--sable, #F1ECE0); padding: 40px 0 8px; }
 .mag-bloc--flush { padding-top: 0; }
-/* Nos vidéos : vert très foncé au lieu du noir */
-.mag-bloc--dark { background: var(--vert-encre, #0F3D14); border-top: 3px solid var(--jaune); padding: 40px 0 44px; }
-
- border-top: 3px solid var(--rouge); padding: 40px 0 44px; }
+.mag-bloc--dark { background: #141414; border-top: 3px solid var(--rouge); padding: 40px 0 44px; margin-top: 32px; }
 
 .mag-title {
     display: inline-flex; align-items: center; gap: 10px;
@@ -168,20 +166,46 @@
     font-size: .68rem; font-weight: 700; letter-spacing: .06em;
     text-transform: uppercase; color: var(--gris-t); margin-bottom: 4px;
 }
-.mag-meta { display: flex; gap: 12px; font-size: .76rem; color: var(--gris-t); }
-.mag-meta i { color: var(--vert); margin-right: 4px; }
 
-/* — Grille de cartes sur 2 colonnes — */
-.mag-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
-.mag-card { display: block; min-width: 0; }
-.mag-card-img { aspect-ratio: 16/10; overflow: hidden; background: var(--gris-c); margin-bottom: 10px; }
-.mag-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.mag-card:hover .mag-card-img img { transform: scale(1.04); }
-.mag-card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.32; color: var(--text); }
-.mag-card:hover .mag-card-title { color: var(--vert); }
+/* ═══ CARTES (style classique de l'accueil) ═══ */
+.jsb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-bottom: 40px; }
+.jsb-card {
+    background: #fff; border-radius: 14px; overflow: hidden; min-width: 0;
+    box-shadow: 0 1px 3px rgba(15,61,20,.06);
+    transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s;
+    animation: jsbIn .5s ease both;
+}
+.jsb-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(15,61,20,.14); }
+.jsb-card-img { position: relative; overflow: hidden; height: 190px; }
+.jsb-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.jsb-card:hover .jsb-card-img img { transform: scale(1.08); }
+.jsb-card-badge {
+    position: absolute; top: 14px; left: 14px;
+    background: rgba(27,94,32,.92); backdrop-filter: blur(4px); color: #fff;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+}
+.jsb-card-body { padding: 20px; }
+.jsb-card-title {
+    font-family: var(--font-titre); font-size: 1.05rem; font-weight: 700;
+    line-height: 1.35; color: var(--text); margin-bottom: 10px;
+}
+.jsb-card-title a:hover { color: var(--vert); }
+.jsb-card-excerpt { font-size: .84rem; color: var(--text-l); line-height: 1.6; margin-bottom: 16px; }
+.jsb-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px; border-top: 1px solid var(--gris-c);
+}
+.jsb-card-meta { display: flex; align-items: center; gap: 12px; font-size: .74rem; color: var(--gris-t); }
+.jsb-card-meta span { display: flex; align-items: center; gap: 5px; }
+.jsb-card-meta i { color: var(--vert); font-size: .78rem; }
+@keyframes jsbIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-/* En continu : fond beige clair de votre site */
-.mag-continu { background: var(--gris-c); padding: 22px 26px 12px; }
+/* ═══ EN CONTINU ═══ */
+.mag-continu {
+    background: #fff; border-radius: 14px; padding: 22px 26px 12px;
+    box-shadow: 0 1px 3px rgba(15,61,20,.06); margin-bottom: 32px;
+}
 .mag-timeline { list-style: none; margin: 0 0 8px 8px; padding: 0; border-left: 2px solid var(--rouge); }
 .mag-timeline li { display: flex; gap: 14px; padding-bottom: 20px; }
 .mag-timeline li:last-child { padding-bottom: 8px; }
@@ -193,33 +217,11 @@
 .mag-tl-title { font-size: .95rem; font-weight: 600; line-height: 1.35; color: var(--text); }
 .mag-tl-title:hover { color: var(--vert); }
 
-/* — Bloc par catégorie : vedette | liste (50/50) — */
-.mag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.mag-grid--solo { grid-template-columns: 1fr; max-width: 640px; }
-.mag-grid > * { min-width: 0; }
-.mag-lead { display: block; }
-.mag-lead-img { aspect-ratio: 16/10; overflow: hidden; background: var(--gris-c); margin-bottom: 12px; }
-.mag-lead-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.mag-lead:hover .mag-lead-img img { transform: scale(1.04); }
-.mag-lead-title {
-    font-family: var(--font-titre); font-size: clamp(1.25rem, 2vw, 1.6rem);
-    font-weight: 800; line-height: 1.22; color: var(--text); margin-bottom: 8px;
-}
-.mag-lead:hover .mag-lead-title { color: var(--vert); }
-
-.mag-list { display: flex; flex-direction: column; gap: 22px; }
-.mag-item { display: flex; gap: 16px; align-items: flex-start; }
-.mag-item-thumb { flex: 0 0 42%; aspect-ratio: 16/10; overflow: hidden; background: var(--gris-c); }
-.mag-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.mag-item-text { min-width: 0; }
-.mag-item-title { font-size: .98rem; font-weight: 700; line-height: 1.32; color: var(--text); margin-bottom: 6px; }
-.mag-item:hover .mag-item-title { color: var(--vert); }
-
-/* — Nos vidéos (fond sombre) — */
+/* ═══ NOS VIDÉOS (fond sombre) ═══ */
 .mag-videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .mag-video { display: block; min-width: 0; }
 .mag-video-img {
-    position: relative; aspect-ratio: 16/10; overflow: hidden; margin-bottom: 10px;
+    position: relative; aspect-ratio: 16/10; overflow: hidden; margin-bottom: 10px; border-radius: 10px;
     background: linear-gradient(135deg, #2a2a2a, #0e0e0e);
 }
 .mag-video-img img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
@@ -233,18 +235,18 @@
 .mag-video:hover .mag-play { transform: translate(-50%, -50%) scale(1.1); }
 .mag-video-title { font-size: .95rem; font-weight: 700; line-height: 1.32; color: #fff; }
 
-/* — Responsive — */
-@media (max-width: 900px) {
-    .mag-grid { grid-template-columns: 1fr; }
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 1024px) {
+    .jsb-grid { grid-template-columns: repeat(2, 1fr); }
     .mag-videos { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 600px) {
-    .mag-bloc { padding: 28px 0; }
+@media (max-width: 640px) {
     .mag-title { font-size: 1.45rem; }
-    .mag-cards { grid-template-columns: 1fr; gap: 24px; }
-    .mag-videos { grid-template-columns: 1fr; }
+    .jsb-grid, .mag-videos { grid-template-columns: 1fr; }
     .mag-continu { padding: 18px 16px 8px; }
-    .mag-item-thumb { flex-basis: 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .jsb-card { animation: none; transition: none; }
 }
 </style>
 @endpush
