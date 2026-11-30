@@ -28,14 +28,7 @@
 @section('content')
 
 {{-- HERO --}}
-<section class="culture-hero">
-    <div class="culture-hero-bg"></div>
-    <div class="culture-hero-overlay"></div>
-    <div class="container culture-hero-content">
-        <h1>Culture & Histoire</h1>
-        <p>Explorez les traditions, événements et figures qui font l’identité culturelle du Bénin.</p>
-    </div>
-</section>
+@include('pages.culture.partials.hero-slider')
 
 <div class="container" style="margin-top:40px;">
 
