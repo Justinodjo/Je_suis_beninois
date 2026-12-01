@@ -16,10 +16,10 @@
                 </div>
                 <p>Portail d'information et de promotion de la culture, de l'histoire et des traditions du Bénin.</p>
                 <div class="footer-socials">
-                    <a class="footer-social" href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a class="footer-social" href="#" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a class="footer-social" href="https://www.facebook.com/jesuisbeninois229/" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a class="footer-social" href="https://twitter.com/jesuisbeninois" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
                     <a class="footer-social" href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    <a class="footer-social" href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a class="footer-social" href="https://www.instagram.com/jesuisbeninois" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
                 </div>
             </div>
 
