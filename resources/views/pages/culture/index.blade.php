@@ -11,8 +11,15 @@
 .culture-hero-bg { position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1400&q=80') center/cover no-repeat; }
 .culture-hero-overlay { position:absolute; inset:0; background:linear-gradient(135deg, rgba(27,94,32,.75), rgba(0,0,0,.5)); }
 .culture-hero-content { position:relative; z-index:2; color:#fff; padding:0 20px; }
-.culture-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px; }
-.culture-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.culture-grid-2 { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; margin-bottom:24px; }
+.culture-grid-3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px; }
+
+@media (max-width: 1024px) {
+    .culture-grid-3 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 640px) {
+    .culture-grid-2, .culture-grid-3 { grid-template-columns:1fr; gap:18px; }
+}
 .culture-card { background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); transition:.3s; }
 .culture-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg);}
 .culture-card img { width:100%; object-fit:cover; transition:.3s; }
