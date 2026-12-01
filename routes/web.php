@@ -146,6 +146,9 @@ Route::prefix('dashboard')
 Route::get('/publicites', [DashboardController::class, 'publicites'])
     ->name('publicites');
 
+Route::get('/produits', [DashboardController::class, 'produits'])->name('produits');
+Route::get('/commandes', [DashboardController::class, 'commandes'])->name('commandes');
+
     });
 
 
