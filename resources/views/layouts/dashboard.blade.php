@@ -116,7 +116,20 @@
     <span class="s-icon"><i class="fa-solid fa-rectangle-ad"></i></span>
     Publicités
 </a>
-            <a
+      
+   
+<a href="{{ route('dashboard.produits') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.produits') ? 'active' : '' }}">
+    <span class="s-icon"><i class="fa-solid fa-shirt"></i></span>
+    Produits
+</a>
+
+<a href="{{ route('dashboard.commandes') }}"
+   class="sidebar-link {{ request()->routeIs('dashboard.commandes') ? 'active' : '' }}">
+    <span class="s-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+    Commandes
+</a>
+   <a
                 href="{{ route('dashboard.stats') }}"
                 class="sidebar-link {{ request()->routeIs('dashboard.stats') ? 'active' : '' }}"
             >
