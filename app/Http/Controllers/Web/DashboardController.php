@@ -50,4 +50,16 @@ public function publicites()
       return view('dashboard.publicites');
     }
 
+public function produits()
+{
+    return view('dashboard.produits');
+}
+
+public function commandes()
+{
+    return view('dashboard.commandes');
+}
+
+
+
 }
