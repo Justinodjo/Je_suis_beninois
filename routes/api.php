@@ -12,6 +12,10 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\MediaController;
 
+use App\Http\Controllers\Api\ProduitController;
+use App\Http\Controllers\Api\CommandeAdminController;
+use App\Http\Controllers\Api\FedaPayWebhookController;
+
 use App\Http\Controllers\Api\PubliciteController;
 
 Route::prefix('v1')->group(function () {
@@ -25,6 +29,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/register', [UserController::class, 'store'])->middleware('throttle:register');
     Route::post('/logout',   [CookieAuthController::class, 'logout'])->middleware('throttle:logout');
     Route::post('/refresh', [CookieAuthController::class, 'refresh']);
+Route::post('/webhooks/fedapay', [FedaPayWebhookController::class, 'handle']);
+
     // publique : doit aussi effacer le cookie quand le JWT est déjà expiré
  Route::middleware(['auth.optional', 'throttle:public-api'])->group(function () {
         Route::get('/articles', [ArticleController::class, 'index']);
@@ -92,6 +98,15 @@ Route::delete('/publicites/{publicite}', [PubliciteController::class, 'destroy']
             Route::post('/tags', [TagController::class, 'store']);
             Route::put('/tags/{tag}', [TagController::class, 'update']);
             Route::delete('/tags/{tag}', [TagController::class, 'destroy']);
+
+Route::get('/produits', [ProduitController::class, 'index']);
+Route::post('/produits', [ProduitController::class, 'store']);
+Route::post('/produits/{produit}', [ProduitController::class, 'update']);   // multipart : POST
+Route::delete('/produits/{produit}', [ProduitController::class, 'destroy']);
+
+Route::get('/commandes', [CommandeAdminController::class, 'index']);
+Route::put('/commandes/{commande}', [CommandeAdminController::class, 'update']);
+
 
             // Modération des commentaires
             Route::apiResource('comments', CommentController::class)
