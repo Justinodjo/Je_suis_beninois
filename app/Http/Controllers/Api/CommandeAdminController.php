@@ -25,8 +25,10 @@ class CommandeAdminController extends Controller
             'statut' => ['required', Rule::in(array_keys(config('boutique.statuts')))],
         ]);
 
-        if ($data['statut'] === 'payee') {
-            // Passe par marquerPayee() pour décompter le stock (utile si un paiement est confirmé à la main).
+        $dejaPayee = in_array($commande->statut, ['payee', 'expediee', 'livree'], true);
+
+        if ($data['statut'] === 'payee' && ! $dejaPayee) {
+            // Passe par marquerPayee() pour décompter le stock (paiement confirmé à la main).
             $commande->marquerPayee();
         } else {
             $commande->update(['statut' => $data['statut']]);
