@@ -244,6 +244,14 @@
         background: transparent; color: var(--vert); border: 2px solid var(--vert);
     }
 }
+
+.cart-link { position: relative; }
+.cart-count {
+    position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px;
+    background: var(--rouge); color: #fff; font-size: .62rem; font-weight: 700;
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+}
+
 </style>
 @endpush
 
