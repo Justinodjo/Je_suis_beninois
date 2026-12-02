@@ -44,6 +44,12 @@ class FedaPayService
         return $transaction->generateToken()->url;
     }
 
+    /** Nouveau lien de paiement pour une transaction FedaPay déjà créée et encore en attente. */
+    public function lienPourTransaction(string $transactionId): string
+    {
+        return Transaction::retrieve($transactionId)->generateToken()->url;
+    }
+
     /** Statut réel de la transaction, lu directement chez FedaPay (source de vérité). */
     public function statutTransaction(string $transactionId): string
     {
