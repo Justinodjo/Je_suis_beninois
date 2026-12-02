@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use App\Support\Panier;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,6 +50,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('logout',   fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 RateLimiter::for('pub-clic', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+RateLimiter::for('commande',       fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
+RateLimiter::for('commande-suivi', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+
+// Nombre d'articles du panier, pour l'icône du header
+View::composer('layouts.partials.header', function ($view) {
+    $view->with('panierCount', app(Panier::class)->count());
+});
 
     }
 }
