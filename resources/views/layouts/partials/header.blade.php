@@ -65,6 +65,11 @@
                     </svg>
                 </button>
 
+<a href="{{ route('panier.index') }}" class="btn-icon cart-link" aria-label="Panier">
+    <i class="fa-solid fa-bag-shopping"></i>
+    @if(($panierCount ?? 0) > 0)<span class="cart-count">{{ $panierCount }}</span>@endif
+</a>
+
                 {{-- Visiteur (affiché par défaut) --}}
                 @if($headerUser && $headerUser->statut === 'actif')
                     <span id="header-user" class="header-user-desktop">
