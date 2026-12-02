@@ -131,7 +131,11 @@ class CommandeController extends Controller
         return view('boutique.retour', compact('commande'));
     }
 
-    /** Relance un paiement pour une commande non payée. */
+    /**
+     * Relance un paiement pour une commande non payée.
+     * Si une transaction FedaPay existe déjà, on la vérifie d'abord : on ne doit jamais
+     * créer une 2e transaction alors que la 1re pourrait encore être payée par le client.
+     */
     public function payer(string $numero, FedaPayService $fedapay)
     {
         $commande = Commande::where('numero', $numero)->firstOrFail();
@@ -141,6 +145,22 @@ class CommandeController extends Controller
         }
 
         try {
+            if ($commande->fedapay_transaction_id) {
+                $statut = $fedapay->statutTransaction($commande->fedapay_transaction_id);
+
+                if (FedaPayService::estPaye($statut)) {
+                    $commande->marquerPayee();
+                    return redirect()->route('commande.retour', $commande->numero);
+                }
+
+                if ($statut === 'pending') {
+                    // Même transaction, nouveau lien : un éventuel paiement tardif reste rattaché à la commande.
+                    $commande->update(['statut' => 'en_attente']);
+                    return redirect()->away($fedapay->lienPourTransaction($commande->fedapay_transaction_id));
+                }
+            }
+
+            // Transaction absente, refusée ou annulée : on peut en créer une nouvelle sans risque.
             $commande->update(['statut' => 'en_attente']);
             $url = $fedapay->creerPaiement($commande);
         } catch (\Throwable $e) {
