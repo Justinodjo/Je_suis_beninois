@@ -33,8 +33,8 @@ class FedaPayWebhookController extends Controller
             return response()->json(['error' => 'invalid signature'], 400);
         }
 
-        $nom  = (string) ($event->name ?? '');
         $data = json_decode($payload, true) ?: [];
+        $nom  = (string) (data_get($data, 'name') ?? ($event->name ?? ''));
         $transactionId = (string) (data_get($data, 'entity.id') ?? ($event->entity->id ?? ''));
 
         if ($transactionId === '') {
