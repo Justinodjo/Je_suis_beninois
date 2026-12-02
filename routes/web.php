@@ -10,7 +10,9 @@ use App\Http\Controllers\Web\InteractionController;
 use App\Http\Controllers\Web\MediaController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\ContributionController;
-
+use App\Http\Controllers\Web\BoutiqueController;
+use App\Http\Controllers\Web\PanierController;
+use App\Http\Controllers\Web\CommandeController;
 
 use App\Http\Controllers\Web\PubliciteClicController;
 
@@ -88,6 +90,24 @@ Route::prefix('interviews')
 Route::get('/pub/{publicite}/clic', [PubliciteClicController::class, 'clic'])
     ->middleware('throttle:pub-clic')
     ->name('publicite.clic');
+
+// ── Boutique ──
+Route::get('/boutique', [BoutiqueController::class, 'index'])->name('boutique.index');
+Route::get('/boutique/{produit:slug}', [BoutiqueController::class, 'show'])->name('boutique.show');
+
+Route::get('/panier', [PanierController::class, 'index'])->name('panier.index');
+Route::post('/panier/ajouter', [PanierController::class, 'ajouter'])->name('panier.ajouter');
+Route::post('/panier/modifier', [PanierController::class, 'modifier'])->name('panier.modifier');
+Route::post('/panier/retirer', [PanierController::class, 'retirer'])->name('panier.retirer');
+
+Route::get('/commande', [CommandeController::class, 'create'])->name('commande.create');
+Route::post('/commande', [CommandeController::class, 'store'])
+    ->middleware('throttle:commande')->name('commande.store');
+Route::get('/commande/{numero}', [CommandeController::class, 'retour'])
+    ->middleware('throttle:commande-suivi')->name('commande.retour');
+Route::post('/commande/{numero}/payer', [CommandeController::class, 'payer'])
+    ->middleware('throttle:commande')->name('commande.payer');
+
 /*
 |--------------------------------------------------------------------------
 | Login
@@ -145,9 +165,10 @@ Route::prefix('dashboard')
             ->name('users');
 Route::get('/publicites', [DashboardController::class, 'publicites'])
     ->name('publicites');
-
 Route::get('/produits', [DashboardController::class, 'produits'])->name('produits');
 Route::get('/commandes', [DashboardController::class, 'commandes'])->name('commandes');
+
+
 
     });
 
