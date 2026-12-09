@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Media;
+use App\Models\Category;
 
 class CultureController extends Controller
 {
@@ -46,15 +47,21 @@ class CultureController extends Controller
      * ✅ Patrimoine corrigée
      */
     public function patrimoine()
-    {
-        $patrimoines = Article::with(['medias', 'categories'])
-            ->where('type', 'patrimoine')
-            ->where('statut', 'publié') // ✅ accent
-            ->latest()
-            ->get();
+{
+    // Catégorie « Épopée » (avec ou sans accent)
+    $epopeeIds = Category::whereIn('nom', ['Épopée', 'Epopée'])->pluck('id');
 
-        return view('pages.culture.patrimoine', compact('patrimoines'));
-    }
+    $patrimoines = Article::with(['medias', 'categories'])
+        ->where('statut', 'publié')
+        ->where(function ($q) use ($epopeeIds) {
+            $q->where('type', 'patrimoine')
+              ->orWhereHas('categories', fn ($c) => $c->whereIn('categories.id', $epopeeIds));
+        })
+        ->latest()
+        ->get();
+
+    return view('pages.culture.patrimoine', compact('patrimoines'));
+}
 
     /**
      * ✅ show() article individuel corrigé
