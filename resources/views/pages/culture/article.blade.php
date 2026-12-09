@@ -86,6 +86,12 @@
 .article-content { font-size:.92rem; line-height:1.85; color:var(--text-l); }
 .article-content p { margin-bottom:18px; }
 .article-content img { width:100%; border-radius:var(--radius); margin:20px 0; }
+.article-content a, .linkified a {
+    color: var(--vert); font-weight: 600;
+    text-decoration: underline; text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
+.article-content a:hover, .linkified a:hover { color: var(--vert-l); }
 
 /* Tags */
 .article-tags { margin-top:32px; display:flex; gap:8px; flex-wrap:wrap; }
@@ -245,9 +251,9 @@
             <div class="article-content-wrapper">
 
                 @if($article->extrait)
-                <p style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:24px;border-left:4px solid var(--vert);padding-left:16px;">
-                    {{ $article->extrait }}
-                </p>
+            <div style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:24px;border-left:4px solid var(--vert);padding-left:16px;">
+    {!! \App\Support\HtmlSanitizer::linkify($article->extrait) !!}
+</div>
                 @endif
 
                 <div class="article-content">
