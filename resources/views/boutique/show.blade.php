@@ -7,6 +7,14 @@
 
 @section('title', $produit->nom . ' — Boutique Je Suis Béninois')
 
+{{-- Aperçu de partage (WhatsApp, Facebook…) : photo et prix du produit --}}
+@section('og_type', 'product')
+@section('og_title', e($produit->nom))
+@section('meta_description', e(Str::limit(strip_tags((string) $produit->description) ?: 'Boutique Je Suis Béninois', 200)))
+@if($produit->image_url)
+    @section('og_image', e($produit->image_url))
+@endif
+
 @push('styles')
     @include('boutique.partials.styles')
 @endpush
