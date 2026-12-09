@@ -7,6 +7,17 @@
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.jpeg') }}">
     <title>@yield('title', 'Je Suis Béninois')</title>
+
+    {{-- Aperçu lors du partage (Facebook, WhatsApp, X, LinkedIn…) --}}
+    <meta name="description" content="@yield('meta_description', 'Portail d’information et de promotion de la culture, de l’histoire et des traditions du Bénin.')">
+    <meta property="og:site_name" content="Je Suis Béninois">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('og_title', 'Je Suis Béninois')">
+    <meta property="og:description" content="@yield('meta_description', 'Portail d’information et de promotion de la culture, de l’histoire et des traditions du Bénin.')">
+    <meta property="og:url" content="@yield('og_url', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/logo.jpeg'))">
+    <meta name="twitter:card" content="summary_large_image">
  <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
