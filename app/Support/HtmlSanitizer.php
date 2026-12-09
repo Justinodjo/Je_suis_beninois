@@ -8,6 +8,9 @@ use DOMNode;
 
 /**
  * Assainisseur HTML par liste blanche (sans dépendance externe).
+ * - supprime tout ce qui n'est pas autorisé (scripts, attributs on*, URL dangereuses…)
+ * - transforme un texte brut en paragraphes
+ * - rend automatiquement cliquables les adresses web (http://, https://, www.)
  * Pour un besoin plus poussé : composer require mews/purifier.
  */
 class HtmlSanitizer
@@ -34,11 +37,22 @@ class HtmlSanitizer
         'applet', 'frame', 'frameset',
     ];
 
+    /** Si le texte contient une de ces balises, c'est déjà du HTML structuré. */
+    private const BLOCK_TAGS = '/<\s*(p|br|div|h[1-6]|ul|ol|li|blockquote|table|figure|pre)\b/i';
+
+    /** Adresse web dans un texte : http(s)://… ou www.… */
+    private const URL_PATTERN = '~(?<![\w@./-])((?:https?://|www\.)[^\s<>"\']+)~iu';
+
     public static function clean(?string $html): string
     {
         $html = trim((string) $html);
         if ($html === '') {
             return '';
+        }
+
+        // Texte saisi dans un simple champ texte (sans balises de structure) : on crée les paragraphes
+        if (! preg_match(self::BLOCK_TAGS, $html)) {
+            $html = self::textToHtml($html);
         }
 
         $previous = libxml_use_internal_errors(true);
@@ -54,10 +68,11 @@ class HtmlSanitizer
 
         $root = $dom->getElementsByTagName('div')->item(0);
         if (! $root) {
-            return e($html);
+            return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
         }
 
         self::cleanChildren($root);
+        self::autoLink($dom, $root);
 
         $out = '';
         foreach ($root->childNodes as $child) {
@@ -65,6 +80,32 @@ class HtmlSanitizer
         }
 
         return $out;
+    }
+
+    /**
+     * Texte brut (ex. un extrait) → HTML sûr, avec retours à la ligne et liens cliquables.
+     * Tout HTML saisi est neutralisé (affiché tel quel, jamais interprété).
+     */
+    public static function linkify(?string $text): string
+    {
+        $text = trim((string) $text);
+        if ($text === '') {
+            return '';
+        }
+
+        return self::clean(
+            '<div class="linkified">' . nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), false) . '</div>'
+        );
+    }
+
+    private static function textToHtml(string $text): string
+    {
+        $paragraphs = preg_split('/(?:\R[ \t]*){2,}/u', trim($text)) ?: [trim($text)];
+
+        return implode('', array_map(
+            fn (string $p) => '<p>' . nl2br(trim($p), false) . '</p>',
+            $paragraphs
+        ));
     }
 
     private static function cleanChildren(DOMNode $node): void
@@ -122,7 +163,95 @@ class HtmlSanitizer
 
         if (strtolower($el->tagName) === 'a') {
             $el->setAttribute('rel', 'noopener noreferrer nofollow');
+
+            // les liens externes s'ouvrent dans un nouvel onglet
+            if (preg_match('#^https?://#i', $el->getAttribute('href'))) {
+                $el->setAttribute('target', '_blank');
+            } else {
+                $el->removeAttribute('target');
+            }
         }
+    }
+
+    /**
+     * Remplace les adresses web écrites en texte par des liens cliquables.
+     * Les liens existants, le code et les iframes ne sont pas touchés.
+     */
+    private static function autoLink(DOMDocument $dom, DOMNode $node): void
+    {
+        foreach (iterator_to_array($node->childNodes) as $child) {
+            if ($child instanceof DOMElement) {
+                if (! in_array(strtolower($child->tagName), ['a', 'pre', 'code', 'iframe'], true)) {
+                    self::autoLink($dom, $child);
+                }
+                continue;
+            }
+
+            if ($child->nodeType !== XML_TEXT_NODE) {
+                continue;
+            }
+
+            $text = (string) $child->nodeValue;
+            if (stripos($text, 'http') === false && stripos($text, 'www.') === false) {
+                continue;
+            }
+
+            $parts = preg_split(self::URL_PATTERN, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+            if (! $parts || count($parts) < 2) {
+                continue;
+            }
+
+            $fragment = $dom->createDocumentFragment();
+
+            foreach ($parts as $i => $part) {
+                if ($i % 2 === 0) {                       // texte normal
+                    if ($part !== '') {
+                        $fragment->appendChild($dom->createTextNode($part));
+                    }
+                    continue;
+                }
+
+                [$url, $trail] = self::splitTrailingPunctuation($part);
+                $href = preg_match('#^https?://#i', $url) ? $url : 'https://' . $url;
+
+                if ($url === '' || ! self::isSafeUrl($href)) {
+                    $fragment->appendChild($dom->createTextNode($part));
+                    continue;
+                }
+
+                $a = $dom->createElement('a');
+                $a->setAttribute('href', $href);
+                $a->setAttribute('target', '_blank');
+                $a->setAttribute('rel', 'noopener noreferrer nofollow');
+                $a->appendChild($dom->createTextNode(
+                    mb_strlen($url) > 60 ? mb_substr($url, 0, 57) . '…' : $url
+                ));
+                $fragment->appendChild($a);
+
+                if ($trail !== '') {
+                    $fragment->appendChild($dom->createTextNode($trail));
+                }
+            }
+
+            $node->replaceChild($fragment, $child);
+        }
+    }
+
+    /** Sépare la ponctuation finale d'une adresse : « …/page. » → [« …/page », « . »] */
+    private static function splitTrailingPunctuation(string $url): array
+    {
+        $trail = '';
+
+        while ($url !== '' && preg_match('~[.,;:!?)\]}»”’…]$~u', $url)) {
+            // une parenthèse fermante fait partie de l'adresse si elle a été ouverte dedans (ex. Wikipédia)
+            if (mb_substr($url, -1) === ')' && substr_count($url, '(') >= substr_count($url, ')')) {
+                break;
+            }
+            $trail = mb_substr($url, -1) . $trail;
+            $url   = mb_substr($url, 0, -1);
+        }
+
+        return [$url, $trail];
     }
 
     private static function isSafeUrl(string $url): bool
