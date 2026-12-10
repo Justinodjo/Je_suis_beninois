@@ -84,7 +84,7 @@
             <i class="fa-solid fa-pen-to-square"></i> Mon espace
         </a>
     @endif
-    <span style="font-weight:600;">{{ $headerUser->name }}</span>
+    <span class="header-user-name" style="font-weight:600;">{{ $headerUser->name }}</span>
     <button type="button" id="header-logout" data-logout class="btn btn-secondary"
             style="font-size:.82rem;padding:8px 18px;">Déconnexion</button>
 </span>
