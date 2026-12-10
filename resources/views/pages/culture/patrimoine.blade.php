@@ -183,8 +183,7 @@
     .patrimoine-cta::before { display: none; }
 }
 @media (max-width: 600px) {
-    .patrimoine-hero { height: 220px; }
-    .patrimoine-hero-content h1 { font-size: 1.9rem; }
+    
     .patrimoine-grid-3 { grid-template-columns: 1fr; }
     .patrimoine-cta { padding: 28px 20px; }
     .patrimoine-cta-text h2 { font-size: 1.5rem; }
