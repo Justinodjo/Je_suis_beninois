@@ -193,18 +193,7 @@
 
 @section('content')
 
-{{-- ════ HERO IMAGE 3 ════ --}}
-<section class="patrimoine-hero">
-    <div class="patrimoine-hero-bg"></div>
-    <div class="patrimoine-hero-overlay"></div>
-    <div class="patrimoine-hero-pattern"></div>
-    <div class="container">
-        <div class="patrimoine-hero-content">
-            <h1>Culture &<br><span class="accent">Patrimoine</span></h1>
-            <p>Découvrez les sites, monuments et traditions qui font la richesse du Bénin.</p>
-        </div>
-    </div>
-</section>
+@include('pages.culture.partials.patrimoine-hero-slider')
 <div class="pattern-strip pattern-strip-sm"></div>
 
 {{-- ════ SECTION PATRIMOINE & TRADITION (Image 3 milieu) ════ --}}
