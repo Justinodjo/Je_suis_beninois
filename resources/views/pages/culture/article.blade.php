@@ -9,19 +9,7 @@
 
 @section('title', $article->titre.' — Je Suis Béninois')
 
-@php
-    $ogImage = $article->medias->where('type', 'image')->first()?->url;
-    if ($ogImage && ! Str::startsWith($ogImage, ['http://', 'https://'])) {
-        $ogImage = url($ogImage);
-    }
-    $ogDescription = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($article->extrait ?: $article->contenu))), 200);
-@endphp
-@section('og_type', 'article')
-@section('og_title', e($article->titre))
-@section('meta_description', e($ogDescription))
-@if($ogImage)
-    @section('og_image', e($ogImage))
-@endif
+@include('layouts.partials.og-article', ['ogArticle' => $article])
 
 @push('styles')
 <style>

@@ -7,8 +7,9 @@
 @php
     // Diapositives de secours (utilisées si peu d'articles ont une image)
     $heroSecours = [
-        ['img' => 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1600&q=80',
-         'texte' => 'Découvrez les palais royaux d’Abomey, patrimoine mondial de l’UNESCO.'],
+        ['img' => asset('images/hero-trones-royaux.jpg'),
+         'srcset' => asset('images/hero-trones-royaux-800.jpg') . ' 800w, ' . asset('images/hero-trones-royaux.jpg') . ' 1280w',
+         'texte' => 'Les trônes royaux du Dahomey, parmi les trésors restitués par la France au Bénin en 2021.'],
         ['img' => 'https://images.unsplash.com/photo-1580130732478-4e339fb33746?w=1600&q=80',
          'texte' => 'Musique, danses et cérémonies : un héritage vivant transmis depuis des siècles.'],
         ['img' => 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1600&q=80',
@@ -17,17 +18,20 @@
          'texte' => 'Monuments, traditions et figures qui font l’identité culturelle du Bénin.'],
     ];
 
-    // 1) les articles récents qui ont une image (texte = titre, cliquable)
-    $heroSlides = collect();
+    // 1) première image fixe : les trônes royaux
+    $heroSlides = collect([$heroSecours[0] + ['url' => null]]);
+
+    // 2) puis les contenus récents qui ont une image (texte = titre, cliquable)
     foreach ($articles->take(5) as $a) {
+        if ($heroSlides->count() >= 5) break;
         $img = $a->medias->first()?->url;
         if ($img) {
             $heroSlides->push(['img' => $img, 'texte' => $a->titre, 'url' => route('culture.article', $a->slug)]);
         }
     }
 
-    // 2) complété par les diapositives de secours jusqu'à 4 minimum
-    foreach ($heroSecours as $s) {
+    // 3) complété par les autres diapositives de secours jusqu'à 4 minimum
+    foreach (array_slice($heroSecours, 1) as $s) {
         if ($heroSlides->count() >= 4) break;
         $heroSlides->push($s + ['url' => null]);
     }
@@ -40,6 +44,7 @@
         @foreach($heroSlides as $i => $s)
             <img class="culture-hero-img {{ $i === 0 ? 'is-active' : '' }}"
                  src="{{ $s['img'] }}" alt=""
+                 @if(!empty($s['srcset'])) srcset="{{ $s['srcset'] }}" sizes="100vw" @endif
                  @if($i > 0) loading="lazy" @endif>
         @endforeach
     </div>
@@ -80,7 +85,7 @@
 /* ═══ HERO CULTURE — images réactives + bandeau de texte ═══ */
 .culture-hero {
     position: relative; display: flex; align-items: center; overflow: hidden;
-    height: clamp(320px, 46vw, 480px);      /* s'adapte à la largeur de l'écran */
+    min-height: clamp(340px, 46vw, 480px);  /* s'adapte à l'écran, et grandit si le texte est long */
     background: #0a1a0a;
 }
 .culture-hero-slides { position: absolute; inset: 0; }
@@ -94,9 +99,9 @@
 
 .culture-hero-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(27,94,32,.75), rgba(0,0,0,.5));
+    background: linear-gradient(135deg, rgba(27,94,32,.65), rgba(0,0,0,.45));
 }
-.culture-hero-content { position: relative; z-index: 2; color: #fff; padding-bottom: 64px; }
+.culture-hero-content { position: relative; z-index: 2; color: #fff; width: 100%; padding-top: 36px; padding-bottom: 80px; }
 .culture-hero-content h1 { font-family: var(--font-titre); font-size: clamp(1.9rem, 5vw, 3.1rem); line-height: 1.12; margin-bottom: 10px; }
 .culture-hero-content p  { font-size: clamp(.9rem, 2vw, 1.05rem); max-width: 620px; opacity: .92; }
 
@@ -132,6 +137,7 @@ a.culture-band-text:hover { color: var(--jaune); }
 .culture-dot.is-active { background: var(--jaune); transform: scale(1.3); }
 
 @media (max-width: 600px) {
+    .culture-hero-content { padding-top: 28px; padding-bottom: 76px; }
     .culture-band-inner { gap: 10px; min-height: 52px; }
     .culture-band-text { font-size: .85rem; }
     .culture-dots { display: none; }

@@ -10,53 +10,6 @@
 
 @push('styles')
 <style>
-/* ══════════ HERO IMAGE 3 ══════════ */
-.patrimoine-hero {
-    position: relative;
-    height: 320px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-}
-.patrimoine-hero-bg {
-    position: absolute; inset: 0;
-    background: url('https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1400&q=80') center/cover no-repeat;
-}
-.patrimoine-hero-overlay {
-    position: absolute; inset: 0;
-    background: linear-gradient(
-        135deg,
-        rgba(27,94,32,.75) 0%,
-        rgba(0,0,0,.5) 60%,
-        transparent 100%
-    );
-}
-/* Motif géométrique africain */
-.patrimoine-hero-pattern {
-    position: absolute; inset: 0;
-    background-image:
-        repeating-linear-gradient(0deg, transparent, transparent 40px,
-            rgba(255,215,0,.06) 40px, rgba(255,215,0,.06) 41px),
-        repeating-linear-gradient(90deg, transparent, transparent 40px,
-            rgba(255,215,0,.06) 40px, rgba(255,215,0,.06) 41px);
-}
-.patrimoine-hero-content {
-    position: relative; z-index: 2;
-}
-.patrimoine-hero-content h1 {
-    font-family: var(--font-h);
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1.2;
-}
-.patrimoine-hero-content h1 .accent { color: var(--jaune); }
-.patrimoine-hero-content p {
-    color: rgba(255,255,255,.8);
-    font-size: .9rem;
-    margin-top: 10px;
-    max-width: 480px;
-}
 
 /* ══════════ SECTION PATRIMOINE & TRADITION ══════════ */
 .patrimoine-section { padding: 60px 0; }
@@ -230,8 +183,7 @@
     .patrimoine-cta::before { display: none; }
 }
 @media (max-width: 600px) {
-    .patrimoine-hero { height: 220px; }
-    .patrimoine-hero-content h1 { font-size: 1.9rem; }
+    
     .patrimoine-grid-3 { grid-template-columns: 1fr; }
     .patrimoine-cta { padding: 28px 20px; }
     .patrimoine-cta-text h2 { font-size: 1.5rem; }
@@ -241,18 +193,7 @@
 
 @section('content')
 
-{{-- ════ HERO IMAGE 3 ════ --}}
-<section class="patrimoine-hero">
-    <div class="patrimoine-hero-bg"></div>
-    <div class="patrimoine-hero-overlay"></div>
-    <div class="patrimoine-hero-pattern"></div>
-    <div class="container">
-        <div class="patrimoine-hero-content">
-            <h1>Culture &<br><span class="accent">Patrimoine</span></h1>
-            <p>Découvrez les sites, monuments et traditions qui font la richesse du Bénin.</p>
-        </div>
-    </div>
-</section>
+@include('pages.culture.partials.patrimoine-hero-slider')
 <div class="pattern-strip pattern-strip-sm"></div>
 
 {{-- ════ SECTION PATRIMOINE & TRADITION (Image 3 milieu) ════ --}}

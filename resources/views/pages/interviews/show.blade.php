@@ -7,7 +7,8 @@
 ═══════════════════════════════════════════════════════ --}}
 @extends('layouts.app')
 
-@section('title', '{{ $interview->titre }} — Je Suis Béninois')
+@section('title', $interview->titre . ' — Je Suis Béninois')
+@include('layouts.partials.og-article', ['ogArticle' => $interview])
 
 @push('styles')
 <style>
