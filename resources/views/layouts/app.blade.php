@@ -18,6 +18,10 @@
     <meta property="og:url" content="@yield('og_url', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/logo.jpeg'))">
     <meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
  <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -27,7 +31,7 @@
     >
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="{{ asset('js/turbo.min.js') }}"></script>
+   <script src="{{ asset('js/turbo.min.js') }}" defer></script>
 <style>
     /*                  ════════════════════════════════════.  ═══════
        VARIABLES GLOBALES — COULEURS BÉNIN
@@ -306,18 +310,18 @@ html, body { overflow-x: clip; }
     
 </head>
 <body>
-
+@stack('styles')
 <!-- Pattern décoratif top -->
 <div class="pattern-strip"></div>
 
-@include('layouts.partials.header')
+{!! $enteteHtml !!}
 
 <!-- ═══ CONTENU ═══ -->
 <main>
     @yield('content')
 </main>
 
-@include('layouts.partials.footer')
+{!! $piedHtml !!}
 
 <!-- ═══ MODAL AUTH ═══ -->
 <div id="authModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;">
@@ -406,7 +410,6 @@ html, body { overflow-x: clip; }
     </script>
 @endif
 
-@stack('styles')
 <script>
 function toggleAuthSection() {
     const login = document.getElementById('loginSection');
