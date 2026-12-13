@@ -27,16 +27,14 @@
     box-shadow: 0 1px 3px rgba(15,61,20,.06); transition: transform .3s, box-shadow .3s;
 }
 .shop-card:hover { transform: translateY(-5px); box-shadow: 0 18px 36px rgba(15,61,20,.14); }
-.shop-card-img { position: relative; aspect-ratio: 1/1; background: var(--gris-c); overflow: hidden; }
-.shop-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.shop-card:hover .shop-card-img img { transform: scale(1.06); }
-.shop-noimg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--border); }
+.shop-card-img { position: relative; background: var(--gris-c); overflow: hidden; }
+.shop-noimg { width: 100%; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; color: var(--border); background: var(--gris-c); }
 .shop-badge {
-    position: absolute; top: 12px; left: 12px; background: rgba(27,94,32,.92); color: #fff;
+    position: absolute; top: 12px; left: 12px; z-index: 4; background: rgba(27,94,32,.92); color: #fff;
     padding: 4px 11px; border-radius: 20px; font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
 }
 .shop-badge--out { left: auto; right: 12px; background: rgba(198,40,40,.92); }
-.shop-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.shop-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; color: inherit; }
 .shop-card-name { font-family: var(--font-titre); font-size: 1.02rem; font-weight: 700; line-height: 1.3; color: var(--text); }
 .shop-price { font-weight: 800; color: var(--vert); font-size: 1.05rem; }
 .shop-empty { text-align: center; padding: 56px 20px; color: var(--text-l); }
@@ -44,6 +42,7 @@
 
 /* — Fiche produit — */
 .shop-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.shop-gallery .jsl-stage { border-radius: 14px; box-shadow: 0 1px 3px rgba(15,61,20,.06); }
 .shop-detail-img { background: #fff; border-radius: 14px; overflow: hidden; aspect-ratio: 1/1; box-shadow: 0 1px 3px rgba(15,61,20,.06); }
 .shop-detail-img img { width: 100%; height: 100%; object-fit: cover; }
 .shop-detail-type { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris-t); }
