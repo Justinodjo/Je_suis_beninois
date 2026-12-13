@@ -42,12 +42,12 @@
         @endif
 
         <div class="shop-detail">
-            <div class="shop-detail-img">
-                @if($produit->image_url)
-                    <img src="{{ $produit->image_url }}" alt="{{ $produit->nom }}">
-                @else
-                    <div class="shop-noimg"><i class="fa-solid fa-bag-shopping"></i></div>
-                @endif
+            <div class="shop-gallery">
+                @include('boutique.partials.slider', [
+                    'images' => $produit->galerie,
+                    'alt'    => $produit->nom,
+                    'thumbs' => true,
+                ])
             </div>
 
             <div>
@@ -97,21 +97,8 @@
         @if($similaires->isNotEmpty())
             <h2 class="shop-section-title">Dans la même catégorie</h2>
             <div class="shop-grid">
-                @foreach($similaires as $s)
-                    <a href="{{ route('boutique.show', $s->slug) }}" class="shop-card">
-                        <div class="shop-card-img">
-                            @if($s->image_url)
-                                <img src="{{ $s->image_url }}" alt="{{ $s->nom }}" loading="lazy">
-                            @else
-                                <div class="shop-noimg"><i class="fa-solid fa-bag-shopping"></i></div>
-                            @endif
-                            <span class="shop-badge">{{ $s->type_label }}</span>
-                        </div>
-                        <div class="shop-card-body">
-                            <div class="shop-card-name">{{ $s->nom }}</div>
-                            <div class="shop-price">{{ number_format($s->prix, 0, ',', ' ') }} FCFA</div>
-                        </div>
-                    </a>
+                @foreach($similaires as $similaire)
+                    @include('boutique.partials.card', ['produit' => $similaire])
                 @endforeach
             </div>
         @endif
