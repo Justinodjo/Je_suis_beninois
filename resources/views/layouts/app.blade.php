@@ -1,3 +1,8 @@
+@php
+    // Préparés en premier : leurs @push('styles') et @push('scripts') doivent exister avant l'affichage des piles
+    $enteteHtml = view('layouts.partials.header')->render();
+    $piedHtml   = view('layouts.partials.footer')->render();
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
