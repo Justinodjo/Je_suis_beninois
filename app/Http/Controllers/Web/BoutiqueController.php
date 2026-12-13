@@ -14,7 +14,7 @@ class BoutiqueController extends Controller
         $type  = $request->query('type');
 
         $produits = Produit::actifs()
-            ->with('variantes')
+            ->with(['variantes', 'images'])
             ->when($type && isset($types[$type]), fn ($q) => $q->where('type', $type))
             ->orderBy('ordre')->orderByDesc('id')
             ->get();
@@ -26,9 +26,9 @@ class BoutiqueController extends Controller
     {
         abort_unless($produit->statut === 'actif', 404);
 
-        $produit->load('variantes');
+        $produit->load(['variantes', 'images']);
 
-        $similaires = Produit::actifs()->with('variantes')
+        $similaires = Produit::actifs()->with(['variantes', 'images'])
             ->where('type', $produit->type)
             ->whereKeyNot($produit->id)
             ->orderBy('ordre')->limit(4)->get();
