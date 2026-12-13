@@ -4,28 +4,33 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Produit;
+use App\Models\ProduitImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Gestion des produits — réservé à l'admin (groupe auth:api + role:admin dans routes/api.php).
  */
 class ProduitController extends Controller
 {
+    /** Nombre maximum de photos supplémentaires par produit (en plus de la photo principale). */
+    private const MAX_PHOTOS_SUPPLEMENTAIRES = 8;
+
     public function index()
     {
         return response()->json(
-            Produit::with('variantes')->orderBy('ordre')->orderByDesc('id')->get()
+            Produit::with(['variantes', 'images'])->orderBy('ordre')->orderByDesc('id')->get()
         );
     }
 
     public function store(Request $request)
     {
-        [$data, $variantes] = $this->valider($request, creation: true);
+        [$data, $variantes, $aSupprimer] = $this->valider($request, creation: true);
 
         $data['image']  = $request->file('image')->store('produits', 'public');
         $data['slug']   = $this->slugUnique($data['nom']);
@@ -38,13 +43,15 @@ class ProduitController extends Controller
             return $produit;
         });
 
-        return response()->json($produit->load('variantes'), 201);
+        $this->gererPhotos($request, $produit, $aSupprimer);
+
+        return response()->json($produit->load(['variantes', 'images']), 201);
     }
 
     /** Mise à jour en POST (multipart/form-data : PHP ne lit pas ce format en PUT). */
     public function update(Request $request, Produit $produit)
     {
-        [$data, $variantes] = $this->valider($request, creation: false);
+        [$data, $variantes, $aSupprimer] = $this->valider($request, creation: false, produit: $produit);
 
         if ($request->hasFile('image')) {
             if ($produit->image) {
@@ -60,21 +67,27 @@ class ProduitController extends Controller
             $this->synchroniserVariantes($produit, $variantes);
         });
 
-        return response()->json($produit->fresh('variantes'));
+        $this->gererPhotos($request, $produit, $aSupprimer);
+
+        return response()->json($produit->fresh(['variantes', 'images']));
     }
 
     public function destroy(Produit $produit)
     {
+        foreach ($produit->images as $photo) {
+            Storage::disk('public')->delete($photo->chemin);
+        }
+
         if ($produit->image) {
             Storage::disk('public')->delete($produit->image);
         }
 
-        $produit->delete();   // variantes supprimées en cascade ; les commandes gardent le nom du produit
+        $produit->delete();   // variantes et photos supplémentaires supprimées en cascade ; les commandes gardent le nom du produit
 
         return response()->json(['message' => 'Produit supprimé.']);
     }
 
-    private function valider(Request $request, bool $creation): array
+    private function valider(Request $request, bool $creation, ?Produit $produit = null): array
     {
         $data = $request->validate([
             'nom'         => 'required|string|max:150',
@@ -85,6 +98,9 @@ class ProduitController extends Controller
             'statut'      => 'nullable|in:actif,inactif',
             'ordre'       => 'nullable|integer|min:0',
             'variantes'   => 'required|json',
+            'images'              => 'nullable|array|max:' . self::MAX_PHOTOS_SUPPLEMENTAIRES,
+            'images.*'            => ['image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'images_supprimees'   => 'nullable|json',
         ]);
 
         $variantes = json_decode($data['variantes'], true);
@@ -98,7 +114,40 @@ class ProduitController extends Controller
             'variantes.*.stock'   => 'required|integer|min:0|max:100000',
         ])->validate();
 
-        return [$data, $variantes];
+        // Photos supplémentaires à retirer (identifiants), et contrôle du total
+        $aSupprimer = array_values(array_unique(array_map('intval', json_decode($data['images_supprimees'] ?? '[]', true) ?: [])));
+        unset($data['images'], $data['images_supprimees']);
+
+        $existantes = $produit ? $produit->images()->whereNotIn('id', $aSupprimer)->count() : 0;
+        $nouvelles  = count($request->file('images', []));
+
+        if ($existantes + $nouvelles > self::MAX_PHOTOS_SUPPLEMENTAIRES) {
+            throw ValidationException::withMessages([
+                'images' => 'Un produit peut avoir au plus ' . self::MAX_PHOTOS_SUPPLEMENTAIRES . ' photos supplémentaires (en plus de la photo principale).',
+            ]);
+        }
+
+        return [$data, $variantes, $aSupprimer];
+    }
+
+    /** Supprime les photos retirées, puis enregistre les nouvelles (à la suite des existantes). */
+    private function gererPhotos(Request $request, Produit $produit, array $aSupprimer): void
+    {
+        if ($aSupprimer) {
+            $produit->images()->whereIn('id', $aSupprimer)->get()->each(function (ProduitImage $photo) {
+                Storage::disk('public')->delete($photo->chemin);
+                $photo->delete();
+            });
+        }
+
+        $ordre = (int) $produit->images()->max('ordre');
+
+        foreach ($request->file('images', []) as $fichier) {
+            $produit->images()->create([
+                'chemin' => $fichier->store('produits', 'public'),
+                'ordre'  => ++$ordre,
+            ]);
+        }
     }
 
     private function synchroniserVariantes(Produit $produit, array $variantes): void
