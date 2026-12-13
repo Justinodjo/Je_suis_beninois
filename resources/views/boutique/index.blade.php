@@ -11,10 +11,6 @@
     @include('boutique.partials.styles')
 @endpush
 
-@php
-    $icones = ['casquette' => 'fa-hat-cowboy', 'tshirt' => 'fa-shirt', 'sac' => 'fa-bag-shopping', 'porte_cle' => 'fa-key'];
-@endphp
-
 @section('content')
 
 <section class="shop-hero">
@@ -50,22 +46,7 @@
         @else
             <div class="shop-grid">
                 @foreach($produits as $produit)
-                    @php $rupture = $produit->stockTotal() <= 0; @endphp
-                    <a href="{{ route('boutique.show', $produit->slug) }}" class="shop-card">
-                        <div class="shop-card-img">
-                            @if($produit->image_url)
-                                <img src="{{ $produit->image_url }}" alt="{{ $produit->nom }}" loading="lazy">
-                            @else
-                                <div class="shop-noimg"><i class="fa-solid {{ $icones[$produit->type] ?? 'fa-bag-shopping' }}"></i></div>
-                            @endif
-                            <span class="shop-badge">{{ $produit->type_label }}</span>
-                            @if($rupture)<span class="shop-badge shop-badge--out">Rupture</span>@endif
-                        </div>
-                        <div class="shop-card-body">
-                            <div class="shop-card-name">{{ $produit->nom }}</div>
-                            <div class="shop-price">{{ number_format($produit->prix, 0, ',', ' ') }} FCFA</div>
-                        </div>
-                    </a>
+                    @include('boutique.partials.card', ['produit' => $produit])
                 @endforeach
             </div>
         @endif
