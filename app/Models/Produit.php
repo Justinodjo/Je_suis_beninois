@@ -12,16 +12,42 @@ class Produit extends Model
 
     protected $casts = ['prix' => 'integer', 'ordre' => 'integer'];
 
-    protected $appends = ['image_url', 'type_label'];
+    protected $appends = ['image_url', 'type_label', 'galerie'];
 
     public function variantes(): HasMany
     {
         return $this->hasMany(Variante::class)->orderBy('id');
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProduitImage::class)->orderBy('ordre')->orderBy('id');
+    }
+
     public function getImageUrlAttribute(): ?string
     {
         return $this->image ? asset('storage/' . $this->image) : null;
+    }
+
+    /**
+     * Toutes les photos du produit : la principale d'abord, puis les supplémentaires.
+     * Charger la relation `images` (with('images')) pour éviter une requête par produit.
+     *
+     * @return array<int,string>
+     */
+    public function getGalerieAttribute(): array
+    {
+        $urls = [];
+
+        if ($this->image) {
+            $urls[] = asset('storage/' . $this->image);
+        }
+
+        foreach ($this->images as $img) {
+            $urls[] = $img->url;
+        }
+
+        return $urls;
     }
 
     public function getTypeLabelAttribute(): string
