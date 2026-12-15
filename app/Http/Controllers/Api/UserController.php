@@ -68,10 +68,10 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
+                        'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'avatar'   => 'nullable|string',
-            'bio'      => 'nullable|string',
+            'avatar'   => 'nullable|string|max:500',
+            'bio'      => 'nullable|string|max:2000',
         ]);
 
         $validated['password']         = Hash::make($validated['password']);
