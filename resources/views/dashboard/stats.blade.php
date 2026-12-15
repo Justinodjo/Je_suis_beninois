@@ -236,10 +236,10 @@ function renderTopArticles(articles) {
     const typeMap = {article:'bx-article',tradition:'bx-tradition',patrimoine:'bx-patrimoine',interview:'bx-interview',featured:'bx-featured'};
     const tbody   = document.getElementById('topArticles');
     tbody.innerHTML = top.length ? top.map((a,i)=>`
-        <tr>
+                <tr>
             <td style="font-family:var(--fm);font-size:.8rem;color:${i<3?'var(--dy)':'var(--text-d)'};">${i+1}</td>
-            <td><div class="td-name" style="font-size:.8rem;">${(a.titre||'').substring(0,45)}${(a.titre||'').length>45?'…':''}</div></td>
-            <td><span class="bx ${typeMap[a.type]||'bx-article'}" style="font-size:.62rem;">${a.type}</span></td>
+            <td><div class="td-name" style="font-size:.8rem;">${esc((a.titre||'').substring(0,45))}${(a.titre||'').length>45?'…':''}</div></td>
+            <td><span class="bx ${typeMap[a.type]||'bx-article'}" style="font-size:.62rem;">${esc(a.type)}</span></td>
             <td style="font-family:var(--fm);font-size:.78rem;font-weight:600;color:var(--text);">${(a.nb_vues||0).toLocaleString()}</td>
             <td style="font-family:var(--fm);font-size:.78rem;color:var(--text-m);">${a.nb_likes||0}</td>
         </tr>
