@@ -669,9 +669,9 @@ function renderGrid(medias) {
                 }
 
                 <div class="m-overlay"
-                     style="position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .18s;">
+                                          style="position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .18s;">
                     <div style="color:#fff;font-size:.68rem;font-weight:600;text-align:center;padding:0 8px;line-height:1.3;">
-                        ${(m.nom||'').substring(0,28)}${(m.nom||'').length>28?'…':''}
+                        ${esc((m.nom||'').substring(0,28))}${(m.nom||'').length>28?'…':''}
                     </div>
                     <div style="display:flex;gap:6px;">
                        <button onclick="event.stopPropagation();copyUrl(${esc(JSON.stringify(m.url))})"
