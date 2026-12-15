@@ -10,8 +10,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.jpeg') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/logo.jpeg') }}">
     <title>@yield('title', 'Je Suis Béninois')</title>
+    <link rel="canonical" href="@yield('canonical', url()->current())">
 
     {{-- Aperçu lors du partage (Facebook, WhatsApp, X, LinkedIn…) --}}
     <meta name="description" content="@yield('meta_description', 'Portail d’information et de promotion de la culture, de l’histoire et des traditions du Bénin.')">
