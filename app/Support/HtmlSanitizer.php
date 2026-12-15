@@ -161,14 +161,16 @@ class HtmlSanitizer
             }
         }
 
-        if (strtolower($el->tagName) === 'a') {
-            $el->setAttribute('rel', 'noopener noreferrer nofollow');
+                if (strtolower($el->tagName) === 'a') {
+            $href = $el->getAttribute('href');
 
-            // les liens externes s'ouvrent dans un nouvel onglet
-            if (preg_match('#^https?://#i', $el->getAttribute('href'))) {
+            // Liens externes : nouvel onglet + nofollow. Liens internes : normaux (maillage interne SEO).
+            if (preg_match('#^https?://#i', $href) && ! self::isInternalUrl($href)) {
                 $el->setAttribute('target', '_blank');
+                $el->setAttribute('rel', 'noopener noreferrer nofollow');
             } else {
                 $el->removeAttribute('target');
+                $el->removeAttribute('rel');
             }
         }
     }
