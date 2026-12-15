@@ -107,11 +107,12 @@ $videosRecentes = \App\Models\Media::where('type', 'video')->latest()->limit(3)-
             });
         }
 
-        if ($request->filled('search')) {
+                if ($request->filled('search')) {
             $search = $request->query('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('titre', 'like', "%{$search}%")
-                ->orWhere('extrait', 'like', "%{$search}%");
+            $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('titre', $like, "%{$search}%")
+                ->orWhere('extrait', $like, "%{$search}%");
             });
         }
 
