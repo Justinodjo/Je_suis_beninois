@@ -254,6 +254,19 @@ class HtmlSanitizer
         }
 
         return [$url, $trail];
+        }
+
+    /** Vrai si l'adresse pointe vers le site lui-même (APP_URL), « www. » ignoré. */
+    private static function isInternalUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $own  = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+        if ($host === '' || $own === '') {
+            return false;
+        }
+
+        return preg_replace('/^www\./', '', $host) === preg_replace('/^www\./', '', $own);
     }
 
     private static function isSafeUrl(string $url): bool
