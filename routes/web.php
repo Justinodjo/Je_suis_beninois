@@ -15,6 +15,9 @@ use App\Http\Controllers\Web\PanierController;
 use App\Http\Controllers\Web\CommandeController;
 
 use App\Http\Controllers\Web\PubliciteClicController;
+use App\Http\Controllers\Web\SitemapController;
+
+/*
 
 /*
 |--------------------------------------------------------------------------
