@@ -41,7 +41,10 @@ Route::get('/', [HomeController::class, 'index'])
 // Plan du site pour les moteurs de recherche
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
+// Actualités
 Route::get('/actualites', [HomeController::class, 'actualites'])
+    ->name('actualites');
+
 // Galerie
 Route::get('/galerie', [MediaController::class, 'index'])
     ->name('galerie');
