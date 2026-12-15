@@ -58,11 +58,13 @@ class ArticleController extends Controller
             $query->whereHas('tags', fn ($q) => $q->where('id', $request->tag_id));
         }
 
-        if ($request->filled('search')) {
+                if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('titre', 'like', "%{$search}%")
-                  ->orWhere('extrait', 'like', "%{$search}%");
+            // PostgreSQL : LIKE est sensible à la casse, ILIKE non
+            $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('titre', $like, "%{$search}%")
+                  ->orWhere('extrait', $like, "%{$search}%");
             });
         }
 
