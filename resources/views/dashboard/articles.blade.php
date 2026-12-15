@@ -169,9 +169,9 @@ function renderArticles(articles) {
                         <i class="fa-solid fa-eye"></i>
                     </button>
                     <button class="ab ab-edit" onclick="editArticle(${a.id})" title="Modifier">
-                        <i class="fa-solid fa-pen-to-square"></i>
+                                                <i class="fa-solid fa-pen-to-square"></i>
                     </button>
-                    <button class="ab ab-del" onclick="confirmDelete('/api/v1/articles/${a.id}','${encodeURIComponent((a.titre||'').replace(/'/g,"\\'"))}')" title="Supprimer">
+                    <button class="ab ab-del" onclick="confirmDelete('/api/v1/articles/${a.id}',${esc(JSON.stringify(a.titre||''))})" title="Supprimer">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
