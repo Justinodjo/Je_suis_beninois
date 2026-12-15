@@ -28,11 +28,19 @@ RUN apt-get update && apt-get install -y \
     unzip \
     libpq-dev \
     libzip-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install \
     pdo_pgsql \
     zip \
+    gd \
     && rm -rf /var/lib/apt/lists/*
 
+
+# Limites PHP : les médias peuvent faire jusqu'à 10 Mo (la valeur par défaut de PHP est 2 Mo)
+RUN printf "upload_max_filesize=12M\npost_max_size=14M\nmemory_limit=256M\n" > /usr/local/etc/php/conf.d/uploads.ini
 
 # Installer Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
