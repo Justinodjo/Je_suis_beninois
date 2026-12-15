@@ -51,12 +51,17 @@ Route::post('/webhooks/fedapay', [FedaPayWebhookController::class, 'handle']);
     Route::middleware('auth:api')->group(function () {
 
         Route::get('/me', [CookieAuthController::class, 'me']);
-        Route::put('/profile', [UserController::class, 'updateProfile']);
+                Route::put('/profile', [UserController::class, 'updateProfile']);
 
-        // Interactions ouvertes à tout compte actif
-        Route::post('/articles/{article}/like', [LikeController::class, 'toggle']);
-        Route::get('/articles/{article}/like', [LikeController::class, 'status']);
-        Route::post('/articles/{article}/comments', [CommentController::class, 'store']);
+        // Interactions ouvertes à tout compte ACTIF : « role » revérifie le statut (banni/inactif = refusé)
+        Route::middleware(['role:visiteur,contributeur,admin', 'throttle:30,1'])->group(function () {
+            Route::post('/articles/{article}/like', [LikeController::class, 'toggle']);
+            Route::get('/articles/{article}/like', [LikeController::class, 'status']);
+            Route::post('/articles/{article}/comments', [CommentController::class, 'store'])
+                ->middleware('throttle:5,1');
+        });
+
+        /*
 
         /*
         |----------------------------------------------------------------
