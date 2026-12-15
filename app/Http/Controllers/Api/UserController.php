@@ -79,9 +79,13 @@ class UserController extends Controller
         $validated['statut']           = 'actif';
         $validated['date_inscription'] = now();
 
-        $user = User::create($validated);
+               $user = User::create($validated);
 
-        Mail::to($user->email)->send(new WelcomeMail($user));
+        try {
+            Mail::to($user->email)->send(new WelcomeMail($user));
+        } catch (\Throwable $e) {
+            report($e); // le compte est créé : un SMTP en panne ne doit pas renvoyer une erreur 500
+        }
 
         return response()->json(
             $user->only(['id', 'name', 'email', 'role', 'statut']),
