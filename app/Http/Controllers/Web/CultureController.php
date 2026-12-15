@@ -12,16 +12,47 @@ class CultureController extends Controller
     /**
      * ✅ Index culture
      */
-    public function index()
+        public function index()
     {
-        $articles = Article::with(['medias', 'categories', 'user'])
-            // ✅ CORRECTION : 'publié' avec accent (valeur réelle dans votre BDD SQL)
-            ->where('statut', 'publié')
-            ->whereIn('type', ['article', 'tradition', 'patrimoine'])
-            ->latest()
-            ->paginate(12);
+        $cultureIds = $this->cultureCategoryIds();
+        $epopeeIds  = $this->epopeeCategoryIds();
+
+        $query = Article::with(['medias', 'categories', 'user'])
+            ->where('statut', 'publié');
+
+        if ($cultureIds->isNotEmpty()) {
+            // Rubrique Culture : articles de la catégorie « Culture » (+ traditions),
+            // sans les contenus de la rubrique Épopée.
+            $query->where(function ($q) use ($cultureIds) {
+                $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $cultureIds))
+                  ->orWhere('type', 'tradition');
+            });
+        } else {
+            // Secours : aucune catégorie « Culture » trouvée
+            $query->whereIn('type', ['article', 'tradition']);
+        }
+
+        if ($epopeeIds->isNotEmpty()) {
+            $query->whereDoesntHave('categories', fn ($c) => $c->whereIn('categories.id', $epopeeIds));
+        }
+
+        $articles = $query->latest()->paginate(12);
 
         return view('pages.culture.index', compact('articles'));
+    }
+
+    /** Identifiants des catégories « Culture » (slug « culture », « culture-et-art », …). */
+    private function cultureCategoryIds()
+    {
+        return Category::where('slug', 'like', 'culture%')->pluck('id');
+    }
+
+    /** Identifiants de la catégorie « Épopée » (avec ou sans accent). */
+    private function epopeeCategoryIds()
+    {
+        return Category::where('slug', 'like', 'epopee%')
+            ->orWhereIn('nom', ['Épopée', 'Epopée'])
+            ->pluck('id');
     }
 
     /**
