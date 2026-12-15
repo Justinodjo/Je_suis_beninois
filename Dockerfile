@@ -65,9 +65,11 @@ COPY --from=node_builder /app/public/build ./public/build
 RUN chmod -R 775 storage bootstrap/cache
 
 
+# Plusieurs processus pour le serveur intégré (par défaut : un seul)
+ENV PHP_CLI_SERVER_WORKERS=4
+
 # Port Render
 EXPOSE 10000
-
 
 # Démarrage Laravel (PAS de db:seed : le seeder est destructif)
 CMD php artisan migrate --force \
