@@ -77,19 +77,22 @@ class CultureController extends Controller
     /**
      * ✅ Patrimoine corrigée
      */
-    public function patrimoine()
+        public function patrimoine()
 {
-    // Catégorie « Épopée » (avec ou sans accent)
-    $epopeeIds = Category::whereIn('nom', ['Épopée', 'Epopée'])->pluck('id');
+    // Rubrique Épopée : uniquement les articles de la catégorie « Épopée »
+    $epopeeIds = $this->epopeeCategoryIds();
 
-    $patrimoines = Article::with(['medias', 'categories'])
-        ->where('statut', 'publié')
-        ->where(function ($q) use ($epopeeIds) {
-            $q->where('type', 'patrimoine')
-              ->orWhereHas('categories', fn ($c) => $c->whereIn('categories.id', $epopeeIds));
-        })
-        ->latest()
-        ->get();
+    $query = Article::with(['medias', 'categories'])
+        ->where('statut', 'publié');
+
+    if ($epopeeIds->isNotEmpty()) {
+        $query->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $epopeeIds));
+    } else {
+        // Secours : aucune catégorie « Épopée » trouvée
+        $query->where('type', 'patrimoine');
+    }
+
+    $patrimoines = $query->latest()->get();
 
     return view('pages.culture.patrimoine', compact('patrimoines'));
 }
